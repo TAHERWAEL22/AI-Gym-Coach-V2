@@ -20,11 +20,8 @@ MAX_ATTEMPTS = 3
 
 
 def main():
-    key = os.getenv("GEMINI_API_KEY") or ""
-    if len(key) >= 8:
-        print(f"test_api: GEMINI_API_KEY in process starts with: {key[:8]}...")
-    else:
-        print("test_api: GEMINI_API_KEY not set or too short — check root .env")
+    if not os.getenv("GEMINI_API_KEY"):
+        print("test_api: GEMINI_API_KEY not set - check root .env")
 
     with app.test_client() as client:
         last_res = None

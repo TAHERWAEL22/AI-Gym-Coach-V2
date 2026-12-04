@@ -67,11 +67,8 @@ def _load_local_env():
         else:
             logger.warning("No .env file found. Expected: %s", dotenv_path)
 
-    _gk = os.getenv("GEMINI_API_KEY") or ""
-    if len(_gk) >= 8:
-        print(f"DEBUG: Using Key starting with: {_gk[:8]}...")
-    else:
-        print("DEBUG: GEMINI_API_KEY missing or shorter than 8 characters after load_dotenv")
+    if not os.getenv("GEMINI_API_KEY"):
+        logger.warning("GEMINI_API_KEY is not set after loading .env")
 
 
 _load_local_env()
@@ -151,6 +148,8 @@ def chat_endpoint():
 
     if not user_message:
         return jsonify({"success": False, "error": "Empty message"}), 400
+    if len(user_message) > 4000:
+        return jsonify({"success": False, "error": "Message too long (max 4000 characters)"}), 413
 
     profile = get_user_profile()
     history = get_chat_history(limit=20)
